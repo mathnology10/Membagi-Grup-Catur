@@ -3,139 +3,177 @@
  <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pembagi Grup</title>
+  <title>Pembagi Grup Catur UINSI</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="/_sdk/element_sdk.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <style>
-    body {
-      box-sizing: border-box;
-    }
-    * {
-      font-family: 'Poppins', sans-serif;
-    }
+    body { box-sizing: border-box; }
+    * { font-family: 'Poppins', sans-serif; }
+    
+    /* Animasi Kartu */
     .group-card {
       animation: slideIn 0.3s ease-out forwards;
       opacity: 0;
       transform: translateY(20px);
     }
     @keyframes slideIn {
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      to { opacity: 1; transform: translateY(0); }
     }
+    
     .member-item {
       animation: fadeIn 0.2s ease-out forwards;
       opacity: 0;
     }
-    @keyframes fadeIn {
-      to {
-        opacity: 1;
-      }
-    }
-    .shuffle-btn:active {
-      transform: scale(0.95);
-    }
-    
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    
-    /* Print Styles */
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    /* Button Interactions */
+    .btn-hover:active { transform: scale(0.95); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* --- PRINT / PDF STYLES --- */
     @media print {
-      body {
-        background: white !important;
+      @page {
+        size: A4;
+        margin: 1.5cm;
       }
-      #app-container {
-        background: white !important;
+      
+      body, html {
+        background-color: white !important;
+        height: auto !important;
+        overflow: visible !important;
       }
-      #input-card, #app-subtitle {
+
+      /* Sembunyikan elemen yang tidak perlu saat cetak */
+      .no-print, #input-card, #header-controls, .notification, #main-bg {
         display: none !important;
       }
-      .catur-badge {
-        color: #1a1a2e !important;
-        background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%) !important;
+
+      /* Tampilkan Header Khusus Print */
+      #print-only-header {
+        display: block !important;
+        text-align: center;
+        margin-bottom: 2rem;
+        border-bottom: 2px solid #000;
+        padding-bottom: 1rem;
+      }
+
+      #app-container {
+        background: white !important;
+        position: static !important;
+        overflow: visible !important;
+        display: block !important;
+        height: auto !important;
+      }
+
+      #groups-container {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important; /* 2 Kolom agar rapi di A4 */
+        gap: 1.5rem !important;
+        width: 100% !important;
+      }
+
+      /* Styling Kartu saat Print */
+      .group-card {
+        break-inside: avoid; /* Jangan potong kartu di tengah halaman */
+        page-break-inside: avoid;
+        background: white !important;
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        color: black !important;
+        border-radius: 8px !important;
+      }
+
+      /* Styling Teks saat Print */
+      .text-white { color: #000 !important; }
+      .text-gray-300, .text-gray-400 { color: #444 !important; }
+      
+      /* Member Item saat Print */
+      .member-item {
+        background: #f0f0f0 !important;
+        border-bottom: 1px solid #ddd;
+        opacity: 1 !important;
+      }
+
+      /* Warna Badge (Wajib print warna) */
+      .print-color-force {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      #app-title {
-        color: #1a1a2e !important;
-        margin-bottom: 20px !important;
-      }
-      .group-card {
-        break-inside: avoid;
-        page-break-inside: avoid;
-        background: white !important;
-        border: 2px solid #e0e0e0 !important;
-        opacity: 1 !important;
-        transform: none !important;
-      }
-      #groups-container {
-        gap: 15px !important;
-      }
-      .member-item {
-        opacity: 1 !important;
-        background: #f5f5f5 !important;
-      }
     }
   </style>
-  <style>@view-transition { navigation: auto; }</style>
-  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
  </head>
- <body class="h-full">
-  <div id="app-container" class="h-full w-full overflow-auto" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);">
-   <div class="min-h-full w-full p-4 md:p-8"><!-- Header -->
-    <div class="text-center mb-8">
-     <div class="mb-4">
-      <div class="catur-badge inline-block px-6 py-2 rounded-full text-sm font-semibold mb-3" style="background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: #1a1a2e;">
-       ♔ CATUR UINSI 2026 ♔
-      </div>
-     </div>
-     <h1 id="app-title" class="text-3xl md:text-4xl font-bold text-white mb-2">Pembagi Grup</h1>
-     <p id="app-subtitle" class="text-gray-300 text-sm md:text-base">Bagi 26 orang ke dalam 7 grup (A-G)</p>
-    </div><!-- Input Section -->
-    <div class="max-w-4xl mx-auto mb-8">
-     <div id="input-card" class="rounded-2xl p-6 shadow-xl" style="background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);"><label for="names-input" class="block text-white font-medium mb-3">
-       <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-       </svg> Masukkan 26 Nama (satu nama per baris) </label> <textarea id="names-input" rows="8" class="w-full rounded-xl p-4 text-gray-800 focus:outline-none focus:ring-4 resize-none" style="background: rgba(255,255,255,0.95);" placeholder="Contoh:
-Ahmad
-Budi
-Citra
-..."></textarea>
-      <div class="flex flex-col sm:flex-row gap-3 mt-4"><button id="shuffle-btn" onclick="shuffleGroups()" class="shuffle-btn flex-1 font-semibold py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 text-white" style="background: linear-gradient(135deg, #e94560 0%, #ff6b6b 100%);">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-        </svg> Acak &amp; Bagi Grup </button> <button id="print-btn" onclick="printToPDF()" class="flex-1 sm:flex-none font-semibold py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 text-white" style="background: linear-gradient(135deg, #4ECDC4 0%, #45B7D1 100%);" disabled>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-        </svg> Cetak PDF </button> <button id="reset-btn" onclick="resetAll()" class="flex-1 sm:flex-none font-semibold py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2" style="background: rgba(255,255,255,0.2); color: white;">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-        </svg> Reset </button>
-      </div>
-      <p id="name-count" class="text-gray-300 text-sm mt-3 text-center">0 / 26 nama</p>
-     </div>
-    </div><!-- Groups Grid -->
-    <div id="groups-container" class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"><!-- Groups will be rendered here -->
-    </div><!-- Info Footer -->
-    <div class="text-center mt-8 text-gray-400 text-sm">
-     <p>Grup A-E: 4 orang | Grup F-G: 3 orang</p>
-    </div>
-   </div>
-  </div>
-  <script>
-    const defaultConfig = {
-      app_title: 'Pembagi Grup',
-      background_color: '#1a1a2e',
-      surface_color: 'rgba(255,255,255,0.1)',
-      text_color: '#ffffff',
-      primary_action_color: '#e94560',
-      secondary_action_color: 'rgba(255,255,255,0.2)',
-      font_family: 'Poppins',
-      font_size: 16
-    };
+ <body class="h-full bg-gray-900">
+  
+  <div id="app-container" class="h-full w-full overflow-auto relative">
+    <div id="main-bg" class="fixed inset-0 z-0 pointer-events-none" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);"></div>
 
+    <div class="relative z-10 min-h-full w-full p-4 md:p-8">
+      
+      <div class="text-center mb-8 no-print">
+        <div class="mb-4">
+          <div class="inline-block px-6 py-2 rounded-full text-sm font-semibold mb-3 shadow-lg" 
+               style="background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: #1a1a2e;">
+            ♔ CATUR UINSI 2026 ♔
+          </div>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-bold text-white mb-2">Pembagi Grup</h1>
+        <p class="text-gray-300 text-sm md:text-base">Acak & Bagi 26 Peserta ke Grup A-G</p>
+      </div>
+
+      <div id="print-only-header" style="display: none;">
+        <h1 style="font-size: 24pt; font-weight: bold; margin-bottom: 5px;">HASIL PEMBAGIAN GRUP</h1>
+        <h2 style="font-size: 16pt; color: #444;">CATUR UINSI 2026</h2>
+        <p style="font-size: 10pt; color: #666; margin-top: 5px;" id="print-date"></p>
+      </div>
+
+      <div class="max-w-4xl mx-auto mb-8 no-print">
+        <div id="input-card" class="rounded-2xl p-6 shadow-xl border border-white/10" style="background: rgba(255,255,255,0.05); backdrop-filter: blur(10px);">
+          <label for="names-input" class="block text-white font-medium mb-3 flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg> 
+            Masukkan Daftar Nama (Copy-Paste di sini)
+          </label> 
+          <textarea id="names-input" rows="6" class="w-full rounded-xl p-4 text-gray-800 focus:outline-none focus:ring-4 focus:ring-blue-500 resize-y" 
+            style="background: rgba(255,255,255,0.95);" 
+            placeholder="Ahmad&#10;Budi&#10;Citra&#10;... (Satu nama per baris)"></textarea>
+          
+          <div class="flex flex-col sm:flex-row gap-3 mt-4">
+            <button id="shuffle-btn" onclick="shuffleGroups()" class="btn-hover flex-1 font-bold py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 text-white shadow-lg hover:shadow-red-500/30" style="background: linear-gradient(135deg, #e94560 0%, #ff6b6b 100%);">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg> 
+              Acak Grup
+            </button> 
+            
+            <button id="print-btn" onclick="printToPDF()" class="btn-hover flex-1 sm:flex-none font-bold py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 text-white shadow-lg hover:shadow-teal-500/30" style="background: linear-gradient(135deg, #4ECDC4 0%, #45B7D1 100%);" disabled>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg> 
+              Cetak PDF
+            </button> 
+            
+            <button id="reset-btn" onclick="resetAll()" class="btn-hover flex-1 sm:flex-none font-semibold py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 hover:bg-white/10" style="background: rgba(255,255,255,0.1); color: white;">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg> 
+              Reset
+            </button>
+          </div>
+          <div class="flex justify-between items-center mt-3">
+             <p id="name-count" class="text-gray-300 text-sm font-mono">0 / 26 nama</p>
+             <button onclick="fillExample()" class="text-xs text-blue-300 hover:text-blue-100 underline">Isi Contoh Data</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="groups-container" class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        </div>
+
+      <div class="text-center mt-12 text-gray-400 text-sm no-print pb-8">
+        <p>Aturan: Grup A-E (4 Orang) | Grup F-G (3 Orang)</p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
     const groupStructure = [
       { name: 'A', size: 4, color: '#FF6B6B' },
       { name: 'B', size: 4, color: '#4ECDC4' },
@@ -148,18 +186,28 @@ Citra
 
     let groups = [];
 
+    // Helper: Isi data dummy untuk testing
+    function fillExample() {
+      const dummyNames = [];
+      for(let i=1; i<=26; i++) { dummyNames.push(`Peserta Catur ${i}`); }
+      document.getElementById('names-input').value = dummyNames.join('\n');
+      updateNameCount();
+    }
+
     function updateNameCount() {
       const textarea = document.getElementById('names-input');
+      // Filter baris kosong agar hitungan akurat
       const names = textarea.value.split('\n').filter(name => name.trim() !== '');
       const countEl = document.getElementById('name-count');
       countEl.textContent = `${names.length} / 26 nama`;
       
       if (names.length === 26) {
-        countEl.style.color = '#4ECDC4';
+        countEl.style.color = '#4ECDC4'; // Hijau jika pas
+        countEl.style.fontWeight = 'bold';
       } else if (names.length > 26) {
-        countEl.style.color = '#FF6B6B';
+        countEl.style.color = '#FF6B6B'; // Merah jika kelebihan
       } else {
-        countEl.style.color = '#9ca3af';
+        countEl.style.color = '#9ca3af'; // Abu-abu default
       }
     }
 
@@ -177,7 +225,7 @@ Citra
       const names = textarea.value.split('\n').filter(name => name.trim() !== '').map(name => name.trim());
       
       if (names.length !== 26) {
-        showNotification(`Harap masukkan tepat 26 nama. Saat ini: ${names.length} nama`, 'error');
+        showNotification(`Jumlah nama harus tepat 26. Saat ini: ${names.length}`, 'error');
         return;
       }
 
@@ -197,26 +245,16 @@ Citra
 
       renderGroups();
       
-      // Enable print button
+      // Aktifkan tombol print
       const printBtn = document.getElementById('print-btn');
       printBtn.disabled = false;
       printBtn.style.opacity = '1';
       printBtn.style.cursor = 'pointer';
       
-      showNotification('Grup berhasil diacak!', 'success');
-    }
-
-    function printToPDF() {
-      if (groups.length === 0) {
-        showNotification('Silakan acak grup terlebih dahulu', 'error');
-        return;
-      }
+      showNotification('Berhasil diacak! Siap dicetak.', 'success');
       
-      showNotification('Membuka dialog cetak...', 'info');
-      
-      setTimeout(() => {
-        window.print();
-      }, 500);
+      // Scroll ke hasil
+      document.getElementById('groups-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function renderGroups() {
@@ -225,29 +263,32 @@ Citra
 
       groups.forEach((group, groupIndex) => {
         const card = document.createElement('div');
-        card.className = 'group-card rounded-2xl p-5 shadow-xl';
+        // Tambahkan class 'print-break-avoid' untuk mencegah kartu terpotong
+        card.className = 'group-card rounded-2xl p-5 shadow-xl border border-white/5 flex flex-col h-full';
+        // Styling inline untuk web (glassmorphism)
         card.style.cssText = `background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); animation-delay: ${groupIndex * 0.05}s;`;
         
         const membersHtml = group.members.map((member, memberIndex) => `
-          <li class="member-item flex items-center gap-2 py-2 px-3 rounded-lg" style="background: rgba(255,255,255,0.1); animation-delay: ${(groupIndex * 0.05) + (memberIndex * 0.03)}s;">
-            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-gray-900" style="background: ${group.color};">
+          <li class="member-item flex items-center gap-2 py-2 px-3 rounded-lg mb-2 last:mb-0" 
+              style="background: rgba(255,255,255,0.1); animation-delay: ${(groupIndex * 0.05) + (memberIndex * 0.03)}s;">
+            <span class="print-color-force w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-gray-900 shadow-sm" style="background: ${group.color};">
               ${memberIndex + 1}
             </span>
-            <span class="text-white truncate">${member}</span>
+            <span class="text-white font-medium truncate">${member}</span>
           </li>
         `).join('');
 
         card.innerHTML = `
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl font-bold text-gray-900" style="background: ${group.color};">
+          <div class="flex items-center gap-3 mb-4 pb-3 border-b border-white/10">
+            <div class="print-color-force w-12 h-12 rounded-xl flex items-center justify-center text-xl font-bold text-gray-900 shadow-lg" style="background: ${group.color};">
               ${group.name}
             </div>
             <div>
-              <h3 class="text-white font-semibold text-lg">Grup ${group.name}</h3>
-              <p class="text-gray-400 text-sm">${group.members.length} anggota</p>
+              <h3 class="text-white font-bold text-lg">GRUP ${group.name}</h3>
+              <p class="text-gray-400 text-xs uppercase tracking-wider">${group.members.length} Peserta</p>
             </div>
           </div>
-          <ul class="space-y-2">
+          <ul class="flex-1">
             ${membersHtml}
           </ul>
         `;
@@ -256,19 +297,32 @@ Citra
       });
     }
 
+    function printToPDF() {
+      if (groups.length === 0) {
+        showNotification('Acak grup dulu sebelum cetak!', 'error');
+        return;
+      }
+      
+      // Set tanggal cetak
+      const date = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      document.getElementById('print-date').innerText = `Dicetak pada: ${date}`;
+
+      window.print();
+    }
+
     function resetAll() {
+      if(!confirm('Yakin ingin menghapus semua data?')) return;
       document.getElementById('names-input').value = '';
       document.getElementById('groups-container').innerHTML = '';
       groups = [];
       updateNameCount();
       
-      // Disable print button
       const printBtn = document.getElementById('print-btn');
       printBtn.disabled = true;
       printBtn.style.opacity = '0.5';
       printBtn.style.cursor = 'not-allowed';
       
-      showNotification('Semua data telah direset', 'info');
+      showNotification('Data direset.', 'info');
     }
 
     function showNotification(message, type) {
@@ -276,82 +330,26 @@ Citra
       if (existing) existing.remove();
 
       const notification = document.createElement('div');
-      notification.className = 'notification fixed top-4 right-4 px-6 py-3 rounded-xl shadow-xl z-50 font-medium';
+      notification.className = 'notification fixed top-4 right-4 px-6 py-3 rounded-xl shadow-2xl z-50 font-medium transform transition-all duration-300';
       
       const colors = {
-        success: 'background: #4ECDC4; color: #1a1a2e;',
-        error: 'background: #FF6B6B; color: white;',
-        info: 'background: #45B7D1; color: white;'
+        success: 'background: #4ECDC4; color: #1a1a2e; border: 2px solid #fff;',
+        error: 'background: #FF6B6B; color: white; border: 2px solid #fff;',
+        info: 'background: #45B7D1; color: white; border: 2px solid #fff;'
       };
       
-      notification.style.cssText = colors[type] + ' animation: slideIn 0.3s ease-out;';
+      notification.style.cssText = colors[type];
       notification.textContent = message;
       document.body.appendChild(notification);
 
       setTimeout(() => {
         notification.style.opacity = '0';
-        notification.style.transition = 'opacity 0.3s ease-out';
+        notification.style.transform = 'translateY(-20px)';
         setTimeout(() => notification.remove(), 300);
       }, 3000);
     }
 
-    async function onConfigChange(config) {
-      const title = document.getElementById('app-title');
-      const fontFamily = config.font_family || defaultConfig.font_family;
-      const fontSize = config.font_size || defaultConfig.font_size;
-      
-      title.textContent = config.app_title || defaultConfig.app_title;
-      title.style.fontFamily = `${fontFamily}, sans-serif`;
-      title.style.fontSize = `${fontSize * 2}px`;
-      
-      document.getElementById('app-subtitle').style.fontFamily = `${fontFamily}, sans-serif`;
-      document.getElementById('app-subtitle').style.fontSize = `${fontSize * 0.875}px`;
-    }
-
     document.getElementById('names-input').addEventListener('input', updateNameCount);
-
-    if (window.elementSdk) {
-      window.elementSdk.init({
-        defaultConfig,
-        onConfigChange,
-        mapToCapabilities: (config) => ({
-          recolorables: [
-            {
-              get: () => config.background_color || defaultConfig.background_color,
-              set: (value) => { config.background_color = value; window.elementSdk.setConfig({ background_color: value }); }
-            },
-            {
-              get: () => config.surface_color || defaultConfig.surface_color,
-              set: (value) => { config.surface_color = value; window.elementSdk.setConfig({ surface_color: value }); }
-            },
-            {
-              get: () => config.text_color || defaultConfig.text_color,
-              set: (value) => { config.text_color = value; window.elementSdk.setConfig({ text_color: value }); }
-            },
-            {
-              get: () => config.primary_action_color || defaultConfig.primary_action_color,
-              set: (value) => { config.primary_action_color = value; window.elementSdk.setConfig({ primary_action_color: value }); }
-            },
-            {
-              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
-              set: (value) => { config.secondary_action_color = value; window.elementSdk.setConfig({ secondary_action_color: value }); }
-            }
-          ],
-          borderables: [],
-          fontEditable: {
-            get: () => config.font_family || defaultConfig.font_family,
-            set: (value) => { config.font_family = value; window.elementSdk.setConfig({ font_family: value }); }
-          },
-          fontSizeable: {
-            get: () => config.font_size || defaultConfig.font_size,
-            set: (value) => { config.font_size = value; window.elementSdk.setConfig({ font_size: value }); }
-          }
-        }),
-        mapToEditPanelValues: (config) => new Map([
-          ['app_title', config.app_title || defaultConfig.app_title]
-        ])
-      });
-    }
   </script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9bd74ad15127fde7',t:'MTc2ODMzMjQ2MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+ </body>
 </html>
